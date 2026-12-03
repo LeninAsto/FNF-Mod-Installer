@@ -11,6 +11,12 @@ import org.json.JSONObject
 
 private const val METADATA_TAG = "ModMetadataStore"
 
+internal fun iconSampleSize(width: Int, height: Int): Int {
+    var sample = 1
+    while (width / sample > 512 || height / sample > 512) sample *= 2
+    return sample
+}
+
 fun loadModMetadata(context: Context, dir: DocumentFile, isPolymod: Boolean, engineRoot: DocumentFile? = null): ModMetadata {
     val dirName = dir.name ?: "Unknown"
 
@@ -34,10 +40,15 @@ fun loadModMetadata(context: Context, dir: DocumentFile, isPolymod: Boolean, eng
     var isApiOutdated = false
     var compatibility = ModCompatibility.UNKNOWN
     var icon: Bitmap? = null
+    var formatVersion = 0
+    var modId = ""
+    var windowTitle = ""
 
     val fileName = if (isPolymod) "_polymod_meta.json" else "pack.json"
-    val metaFile = dir.findFile(fileName)
-    val iconFile = if (isPolymod) dir.findFile("_polymod_icon.png") else dir.findFile("pack.png")
+    val children = dir.listFiles()
+    val metaFile = children.firstOrNull { it.name.equals(fileName, ignoreCase = true) }
+    val iconName = if (isPolymod) "_polymod_icon.png" else "pack.png"
+    val iconFile = children.firstOrNull { it.name.equals(iconName, ignoreCase = true) }
 
     metaFile?.let { file ->
         try {
@@ -58,6 +69,11 @@ fun loadModMetadata(context: Context, dir: DocumentFile, isPolymod: Boolean, eng
                     description = json.optString("description", "")
                     author = json.optString("author", "")
                     version = json.optString("version", "")
+                    formatVersion = json.optInt("formatVersion", 0)
+                    if (formatVersion >= 2) {
+                        modId = json.optString("id", "")
+                        windowTitle = json.optString("windowTitle", "")
+                    }
                     restart = json.optBoolean("restart", false)
                     runsGlobally = json.optBoolean("runsGlobally", false)
                     discordRPC = json.optString("discordRPC", "")
@@ -78,19 +94,18 @@ fun loadModMetadata(context: Context, dir: DocumentFile, isPolymod: Boolean, eng
     iconFile?.let { file ->
         try {
             context.contentResolver.openInputStream(file.uri)?.use {
-                val bytes = it.readBytesLimited(8 * 1024 * 1024)
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-                val options = BitmapFactory.Options()
-                while (bounds.outWidth / options.inSampleSize > 512 || bounds.outHeight / options.inSampleSize > 512) options.inSampleSize *= 2
-                icon = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                BitmapFactory.decodeStream(it, null, bounds)
+                val options = BitmapFactory.Options().apply { inSampleSize = iconSampleSize(bounds.outWidth, bounds.outHeight) }
+                icon = context.contentResolver.openInputStream(file.uri)?.use { stream -> BitmapFactory.decodeStream(stream, null, options) }
+                if (icon == null) Log.w(METADATA_TAG, "Unable to decode icon: ${file.uri}")
             }
         } catch (e: Exception) {
             Log.e(METADATA_TAG, "Error loading icon", e)
         }
     }
 
-    return ModMetadata(title, description, author, version, apiVersion, license, restart, runsGlobally, color, discordRPC, isApiOutdated, icon, dir, isEnabled, compatibility)
+    return ModMetadata(title, description, author, version, apiVersion, license, restart, runsGlobally, color, discordRPC, isApiOutdated, icon, dir, isEnabled, compatibility, formatVersion, modId, windowTitle)
 }
 
 fun checkModEnabledInList(context: Context, modDir: DocumentFile, modName: String, engineRoot: DocumentFile?): Boolean {
@@ -175,8 +190,7 @@ fun saveModIcon(context: Context, dir: DocumentFile, isPolymod: Boolean, sourceU
             val bytes = inputStream.readBytesLimited(8 * 1024 * 1024)
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-            val options = BitmapFactory.Options()
-            while (bounds.outWidth / options.inSampleSize > 512 || bounds.outHeight / options.inSampleSize > 512) options.inSampleSize *= 2
+            val options = BitmapFactory.Options().apply { inSampleSize = iconSampleSize(bounds.outWidth, bounds.outHeight) }
             val originalBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) ?: return
             val resizedBitmap = Bitmap.createScaledBitmap(originalBitmap, size, size, true)
             val file = dir.findFile(fileName) ?: dir.createFile("image/png", fileName) ?: return

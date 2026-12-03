@@ -129,13 +129,13 @@ suspend fun extractZipWithProgress(
             }
         } ?: throw IOException("Cannot read ZIP")
         if (currentEntry != totalEntries) throw IOException("Incomplete installation")
+        context.getSharedPreferences("install_dates", Context.MODE_PRIVATE).edit().putLong(modFolder.uri.toString(), System.currentTimeMillis()).apply()
         staging = null
         true
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        e.printStackTrace()
-        false
+        throw e
     } finally {
         staging?.let { deleteIncompleteInstallation(it) }
     }
@@ -189,13 +189,13 @@ suspend fun copyFolderWithProgress(
         val modFolder = createModDirectory(targetRoot, sourceDoc.name ?: "Mod") ?: return@withContext false
         staging = modFolder
         copyRecursiveWithProgress(context, sourceDoc, modFolder, onProgress, totalFiles, currentCount, startTime, CopyBudget(), 0)
+        context.getSharedPreferences("install_dates", Context.MODE_PRIVATE).edit().putLong(modFolder.uri.toString(), System.currentTimeMillis()).apply()
         staging = null
         true
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        e.printStackTrace()
-        false
+        throw e
     } finally {
         staging?.let { deleteIncompleteInstallation(it) }
     }

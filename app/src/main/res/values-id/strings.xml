@@ -29,10 +29,10 @@
     <string name="about_app">Tentang Aplikasi</string>
     <string name="app_description">Pemasang mod untuk berbagai mesin game di Android.</string>
     <string name="source">Sumber</string>
-    <string name="donate">Donasi</string>
+    <string name="donate">Dukung</string>
     <string name="translate_app">Terjemahkan Aplikasi</string>
     <string name="terms_conditions">Ketentuan dan privasi</string>
-    <string name="tester_credits">Kredit Penguji</string>
+    <string name="tester_credits">Penguji</string>
     <string name="thanks_testers">Terima kasih kepada para penguji yang telah menguji aplikasi ini!</string>
     <string name="how_to_use_title">Cara menggunakan?</string>
     <string name="how_to_use_content">1. Pilih mesin di Pengaturan.\n2. Hubungkan folder game atau folder mods.\n3. Setelah memasang ulang aplikasi, hubungkan folder kembali.</string>
@@ -78,4 +78,41 @@
     <string name="visit_facebook">Pergi ke Facebook</string>
     <string name="visit_github">Pergi ke GitHub</string>
     <string name="visit_web">Pergi ke Situs</string>
+    <string name="donation_description">Dukung pengembang dengan pembelian satu kali yang menghapus iklan secara permanen untuk akun Google Play Anda.</string>
+    <string name="donation_loading">Memuat opsi…</string>
+    <string name="donation_unavailable">Opsi donasi tidak tersedia. Coba lagi nanti.</string>
+    <string name="donation_pending">Pembayaran menunggu konfirmasi Google Play.</string>
+    <string name="donation_thanks">Terima kasih atas dukungan Anda!</string>
+    <string name="ad_privacy_options">Opsi privasi iklan</string>
+    <string name="support_ad_free">Iklan telah dihapus. Terima kasih atas dukungan Anda!</string>
+    <string name="no_handler_available">Tidak ada aplikasi yang kompatibel untuk membuka tindakan ini.</string>
+    <string name="continue_in_app">Lanjutkan di aplikasi</string>
+    <string name="storage_choice_hint">Pilih penyimpanan yang sama dengan engine: Android/data atau folder engine eksternal. Pilih folder tersebut atau mods.</string>
+    <string name="guide_quick_steps">1. Pilih engine.
+2. Hubungkan folder game atau mods.
+3. Tekan + dan pilih ZIP atau folder mod.
+4. Konfirmasi dan buka game.</string>
+    <string name="explore_title">Jelajahi</string>
+    <string name="explore_description">Temukan kreator dan port komunitas.</string>
+    <string name="explore_disclaimer">Tautan membuka halaman eksternal. Periksa kredit, izin, dan kompatibilitas.</string>
+    <string name="explore_open">Buka sumber</string>
+    <string name="update_settings">Pembaruan</string>
+    <string name="mod_format_label">Format mod</string>
+    <string name="engine_parameters">Pengaturan engine</string>
+    <string name="advertisement">Iklan</string>
+    <string name="porter_vslice">Port V-Slice dan video FNF</string>
+    <string name="porter_psych">Port Psych Engine dan Android</string>
+    <string name="explore_channel">Kanal</string>
+    <string name="explore_recent">Video terbaru dari kanal ini</string>
+    <string name="explore_load_error">Video tidak dapat dimuat. Periksa koneksi Anda.</string>
+    <string name="explore_empty">Tidak ada video terbaru.</string>
+    <string name="installed_on">Dipasang pada %s</string>
+    <string name="install_notification_channel">Instalasi mod</string>
+    <string name="install_notification_running">Memasang mod…</string>
+    <string name="install_notification_success">Mod berhasil dipasang</string>
+    <string name="install_notification_cancelled">Instalasi dibatalkan</string>
+    <string name="install_error_permission">Akses ditolak. Pilih ulang sumber dan tujuan.</string>
+    <string name="install_error_size">Mod melebihi batas ukuran atau jumlah file.</string>
+    <string name="install_error_archive">ZIP tidak valid atau berisi jalur tidak aman.</string>
+    <string name="install_error_io">Gagal membaca atau menulis file. Periksa ruang dan akses folder.</string>
 </resources>

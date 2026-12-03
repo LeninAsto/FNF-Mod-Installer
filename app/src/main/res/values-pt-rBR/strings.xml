@@ -100,10 +100,10 @@
     <string name="about_app">Sobre o aplicativo</string>
     <string name="app_description">Instalador de mods para vários motores no Android.</string>
     <string name="source">Código-fonte</string>
-    <string name="donate">Doar</string>
+    <string name="donate">Apoiar</string>
     <string name="translate_app">Traduzir o aplicativo</string>
     <string name="terms_conditions">Termos e privacidade</string>
-    <string name="tester_credits">Créditos dos testadores</string>
+    <string name="tester_credits">Testadores</string>
     <string name="thanks_testers">Obrigado a todos que testaram o aplicativo!</string>
     <string name="how_to_use_title">Como usar?</string>
     <string name="how_to_use_content">1. Escolha seus motores nas configurações.\n2. Vincule a pasta do jogo ou a pasta mods.\n3. Se reinstalar o aplicativo, vincule as pastas novamente.</string>
@@ -149,4 +149,41 @@
     <string name="visit_facebook">Abrir Facebook</string>
     <string name="visit_github">Abrir GitHub</string>
     <string name="visit_web">Abrir site</string>
+    <string name="donation_description">Apoie o desenvolvedor com uma compra única que remove os anúncios permanentemente para sua conta do Google Play.</string>
+    <string name="donation_loading">Carregando opções…</string>
+    <string name="donation_unavailable">As opções de doação estão indisponíveis. Tente novamente mais tarde.</string>
+    <string name="donation_pending">O pagamento aguarda confirmação do Google Play.</string>
+    <string name="donation_thanks">Obrigado pelo apoio!</string>
+    <string name="ad_privacy_options">Opções de privacidade de anúncios</string>
+    <string name="support_ad_free">Os anúncios foram removidos. Obrigado pelo apoio!</string>
+    <string name="no_handler_available">Nenhum aplicativo compatível está disponível para abrir esta ação.</string>
+    <string name="continue_in_app">Continuar no app</string>
+    <string name="storage_choice_hint">Escolha o mesmo armazenamento do engine: Android/data ou a pasta externa do engine. Selecione essa pasta ou mods.</string>
+    <string name="guide_quick_steps">1. Selecione o engine.
+2. Vincule a pasta do jogo ou mods.
+3. Toque em + e escolha um ZIP ou pasta.
+4. Confirme e abra o jogo.</string>
+    <string name="explore_title">Explorar</string>
+    <string name="explore_description">Encontre criadores e ports da comunidade.</string>
+    <string name="explore_disclaimer">Os links abrem páginas externas. Confira créditos, permissões e compatibilidade.</string>
+    <string name="explore_open">Abrir fonte</string>
+    <string name="update_settings">Atualizações</string>
+    <string name="mod_format_label">Formato do mod</string>
+    <string name="engine_parameters">Parâmetros do engine</string>
+    <string name="advertisement">Anúncio</string>
+    <string name="porter_vslice">Ports de V-Slice e vídeos de FNF</string>
+    <string name="porter_psych">Ports de Psych Engine e Android</string>
+    <string name="explore_channel">Canal</string>
+    <string name="explore_recent">Vídeos recentes deste canal</string>
+    <string name="explore_load_error">Não foi possível carregar os vídeos. Verifique sua conexão.</string>
+    <string name="explore_empty">Nenhum vídeo recente disponível.</string>
+    <string name="installed_on">Instalado em %s</string>
+    <string name="install_notification_channel">Instalações de mods</string>
+    <string name="install_notification_running">Instalando mod…</string>
+    <string name="install_notification_success">Mod instalado com sucesso</string>
+    <string name="install_notification_cancelled">Instalação cancelada</string>
+    <string name="install_error_permission">Acesso negado. Selecione novamente a origem e o destino.</string>
+    <string name="install_error_size">O mod excede o limite de tamanho ou arquivos.</string>
+    <string name="install_error_archive">O ZIP é inválido ou contém caminhos inseguros.</string>
+    <string name="install_error_io">Não foi possível ler ou gravar um arquivo. Verifique o espaço e o acesso.</string>
 </resources>

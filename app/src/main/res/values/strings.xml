@@ -35,10 +35,17 @@
     <string name="about_app">About the App</string>
     <string name="app_description">Mod installer for multiple engines on Android.</string>
     <string name="source">Source</string>
-    <string name="donate">Donate</string>
+    <string name="donate">Support the creator</string>
+    <string name="ad_privacy_options">Advertising privacy options</string>
+    <string name="donation_description">Support the creator with a one-time purchase that permanently removes ads for your Google Play account.</string>
+    <string name="support_ad_free">Ads are removed. Thank you for your support!</string>
+    <string name="donation_loading">Loading options…</string>
+    <string name="donation_unavailable">Donation options are unavailable. Please try again later.</string>
+    <string name="donation_pending">Payment is pending confirmation from Google Play.</string>
+    <string name="donation_thanks">Thank you for your support!</string>
     <string name="translate_app">Translate App</string>
     <string name="terms_conditions">Terms and privacy</string>
-    <string name="tester_credits">Tester Credits</string>
+    <string name="tester_credits">Testers</string>
     <string name="thanks_testers">Thank you to everyone who tested this app!</string>
     <string name="how_to_use_title">How to use?</string>
     <string name="how_to_use_content">1. Choose your engines in Settings.\n2. Link the game folder or its mods folder.\n3. After reinstalling the app, link your folders again.</string>
@@ -84,4 +91,34 @@
     <string name="visit_facebook">Go to Facebook</string>
     <string name="visit_github">Go to GitHub</string>
     <string name="visit_web">Go to Web</string>
+    <string name="no_handler_available">No compatible app is available to open this action.</string>
+    <string name="continue_in_app">Continue in app</string>
+    <string name="storage_choice_hint">Choose the same storage mode enabled in your engine. Scoped uses Android/data; external uses the engine folder in shared storage. Select that folder or its mods folder.</string>
+    <string name="guide_quick_steps">1. Select your engine.
+2. Link the game folder or its mods folder.
+3. Tap + and choose a ZIP or mod folder.
+4. Confirm the installation, then open the game.</string>
+    <string name="explore_title">Explore</string>
+    <string name="explore_description">Find community creators and ports.</string>
+    <string name="explore_disclaimer">Links open external pages. Check credits, permissions and engine compatibility before installing.</string>
+    <string name="explore_open">Open source</string>
+    <string name="update_settings">Updates</string>
+    <string name="mod_format_label">Mod format</string>
+    <string name="engine_parameters">Engine settings</string>
+    <string name="advertisement">Advertisement</string>
+    <string name="porter_vslice">V-Slice ports and FNF videos</string>
+    <string name="porter_psych">Psych Engine and Android ports</string>
+    <string name="explore_channel">Channel</string>
+    <string name="explore_recent">Recent videos from this channel</string>
+    <string name="explore_load_error">Could not load videos. Check your connection.</string>
+    <string name="explore_empty">No recent videos available.</string>
+    <string name="installed_on">Installed on %s</string>
+    <string name="install_notification_channel">Mod installations</string>
+    <string name="install_notification_running">Installing mod…</string>
+    <string name="install_notification_success">Mod installed successfully</string>
+    <string name="install_notification_cancelled">Installation cancelled</string>
+    <string name="install_error_permission">File access was denied. Select the source and destination again.</string>
+    <string name="install_error_size">The mod exceeds the supported size or file limit.</string>
+    <string name="install_error_archive">The ZIP is invalid, contains unsafe paths, or changed during installation.</string>
+    <string name="install_error_io">Could not read or write a file. Check storage space and folder access.</string>
 </resources>

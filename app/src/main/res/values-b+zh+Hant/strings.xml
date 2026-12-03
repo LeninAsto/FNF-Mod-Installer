@@ -100,10 +100,10 @@
     <string name="about_app">關於應用程式</string>
     <string name="app_description">支援多種引擎的 Android 模組安裝工具。</string>
     <string name="source">原始碼</string>
-    <string name="donate">贊助</string>
+    <string name="donate">支持開發者</string>
     <string name="translate_app">翻譯應用程式</string>
     <string name="terms_conditions">條款與隱私權</string>
-    <string name="tester_credits">測試人員名單</string>
+    <string name="tester_credits">測試人員</string>
     <string name="thanks_testers">感謝所有參與應用程式測試的人員！</string>
     <string name="how_to_use_title">如何使用？</string>
     <string name="how_to_use_content">1. 在設定中選擇使用的引擎。\n2. 連結遊戲資料夾或 mods 資料夾。\n3. 重新安裝應用程式後，請重新連結資料夾。</string>
@@ -149,4 +149,41 @@
     <string name="visit_facebook">開啟 Facebook</string>
     <string name="visit_github">開啟 GitHub</string>
     <string name="visit_web">開啟網站</string>
+    <string name="donation_description">透過一次性購買支持開發者，並為您的 Google Play 帳戶永久移除廣告。</string>
+    <string name="donation_loading">正在載入選項…</string>
+    <string name="donation_unavailable">捐助選項無法使用，請稍後再試。</string>
+    <string name="donation_pending">付款正在等待 Google Play 確認。</string>
+    <string name="donation_thanks">感謝您的支持！</string>
+    <string name="ad_privacy_options">廣告隱私選項</string>
+    <string name="support_ad_free">廣告已移除。感謝您的支持！</string>
+    <string name="no_handler_available">沒有相容的應用程式可以開啟此操作。</string>
+    <string name="continue_in_app">在應用程式中繼續</string>
+    <string name="storage_choice_hint">選擇與引擎相同的儲存方式：Android/data 或外部引擎資料夾。選擇該資料夾或 mods。</string>
+    <string name="guide_quick_steps">1. 選擇引擎。
+2. 連結遊戲資料夾或 mods。
+3. 點選 + 並選擇 ZIP 或模組資料夾。
+4. 確認安裝並開啟遊戲。</string>
+    <string name="explore_title">探索</string>
+    <string name="explore_description">尋找社群創作者與移植作品。</string>
+    <string name="explore_disclaimer">連結會開啟外部頁面。安裝前請檢查署名、授權和相容性。</string>
+    <string name="explore_open">開啟來源</string>
+    <string name="update_settings">更新</string>
+    <string name="mod_format_label">模組格式</string>
+    <string name="engine_parameters">引擎設定</string>
+    <string name="advertisement">廣告</string>
+    <string name="porter_vslice">V-Slice 移植與 FNF 影片</string>
+    <string name="porter_psych">Psych Engine 與 Android 移植</string>
+    <string name="explore_channel">頻道</string>
+    <string name="explore_recent">此頻道的最新影片</string>
+    <string name="explore_load_error">無法載入影片，請檢查網路連線。</string>
+    <string name="explore_empty">暫無最新影片。</string>
+    <string name="installed_on">安裝於 %s</string>
+    <string name="install_notification_channel">模組安裝</string>
+    <string name="install_notification_running">正在安裝模組…</string>
+    <string name="install_notification_success">模組安裝成功</string>
+    <string name="install_notification_cancelled">安裝已取消</string>
+    <string name="install_error_permission">存取遭拒，請重新選擇來源和目標。</string>
+    <string name="install_error_size">模組超過大小或檔案數量限制。</string>
+    <string name="install_error_archive">ZIP 無效或包含不安全的路徑。</string>
+    <string name="install_error_io">無法讀寫檔案，請檢查空間和資料夾存取權限。</string>
 </resources>

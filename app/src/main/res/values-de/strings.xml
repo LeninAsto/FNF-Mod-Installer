@@ -100,10 +100,10 @@
     <string name="about_app">Über die App</string>
     <string name="app_description">Mod-Installer für mehrere Engines unter Android.</string>
     <string name="source">Quellcode</string>
-    <string name="donate">Spenden</string>
+    <string name="donate">Unterstützen</string>
     <string name="translate_app">App übersetzen</string>
     <string name="terms_conditions">Bedingungen und Datenschutz</string>
-    <string name="tester_credits">Dank an die Tester</string>
+    <string name="tester_credits">Tester</string>
     <string name="thanks_testers">Danke an alle, die diese App getestet haben!</string>
     <string name="how_to_use_title">Wie funktioniert es?</string>
     <string name="how_to_use_content">1. Wähle deine Engines in den Einstellungen.\n2. Verknüpfe den Spielordner oder den Ordner mods.\n3. Verknüpfe die Ordner nach einer Neuinstallation erneut.</string>
@@ -149,4 +149,41 @@
     <string name="visit_facebook">Facebook öffnen</string>
     <string name="visit_github">GitHub öffnen</string>
     <string name="visit_web">Website öffnen</string>
+    <string name="donation_description">Unterstütze den Entwickler mit einem einmaligen Kauf, der Werbung dauerhaft für dein Google-Play-Konto entfernt.</string>
+    <string name="donation_loading">Optionen werden geladen…</string>
+    <string name="donation_unavailable">Spendenoptionen sind nicht verfügbar. Bitte versuche es später erneut.</string>
+    <string name="donation_pending">Die Zahlung wartet auf die Bestätigung durch Google Play.</string>
+    <string name="donation_thanks">Danke für deine Unterstützung!</string>
+    <string name="ad_privacy_options">Datenschutzeinstellungen für Werbung</string>
+    <string name="support_ad_free">Werbung wurde entfernt. Danke für deine Unterstützung!</string>
+    <string name="no_handler_available">Keine geeignete App zum Öffnen verfügbar.</string>
+    <string name="continue_in_app">In der App fortfahren</string>
+    <string name="storage_choice_hint">Wähle denselben Speicher wie im Engine: Android/data oder den externen Engine-Ordner. Wähle diesen Ordner oder mods.</string>
+    <string name="guide_quick_steps">1. Engine auswählen.
+2. Spielordner oder mods verknüpfen.
+3. Mit + ein ZIP oder einen Mod-Ordner wählen.
+4. Installation bestätigen und Spiel öffnen.</string>
+    <string name="explore_title">Entdecken</string>
+    <string name="explore_description">Entdecke Community-Ersteller und Ports.</string>
+    <string name="explore_disclaimer">Links öffnen externe Seiten. Prüfe Credits, Berechtigungen und Kompatibilität.</string>
+    <string name="explore_open">Quelle öffnen</string>
+    <string name="update_settings">Aktualisierungen</string>
+    <string name="mod_format_label">Mod-Format</string>
+    <string name="engine_parameters">Engine-Einstellungen</string>
+    <string name="advertisement">Anzeige</string>
+    <string name="porter_vslice">V-Slice-Ports und FNF-Videos</string>
+    <string name="porter_psych">Psych Engine und Android-Ports</string>
+    <string name="explore_channel">Kanal</string>
+    <string name="explore_recent">Neueste Videos dieses Kanals</string>
+    <string name="explore_load_error">Videos konnten nicht geladen werden. Verbindung prüfen.</string>
+    <string name="explore_empty">Keine aktuellen Videos verfügbar.</string>
+    <string name="installed_on">Installiert am %s</string>
+    <string name="install_notification_channel">Mod-Installationen</string>
+    <string name="install_notification_running">Mod wird installiert…</string>
+    <string name="install_notification_success">Mod erfolgreich installiert</string>
+    <string name="install_notification_cancelled">Installation abgebrochen</string>
+    <string name="install_error_permission">Zugriff verweigert. Quelle und Ziel erneut auswählen.</string>
+    <string name="install_error_size">Der Mod überschreitet die Größen- oder Dateigrenze.</string>
+    <string name="install_error_archive">Die ZIP-Datei ist ungültig oder enthält unsichere Pfade.</string>
+    <string name="install_error_io">Datei konnte nicht gelesen oder geschrieben werden. Speicherplatz und Zugriff prüfen.</string>
 </resources>

@@ -100,10 +100,10 @@
     <string name="about_app">À propos de l’application</string>
     <string name="app_description">Installateur de mods pour plusieurs moteurs sur Android.</string>
     <string name="source">Code source</string>
-    <string name="donate">Faire un don</string>
+    <string name="donate">Soutenir</string>
     <string name="translate_app">Traduire l’application</string>
     <string name="terms_conditions">Conditions et confidentialité</string>
-    <string name="tester_credits">Remerciements aux testeurs</string>
+    <string name="tester_credits">Testeurs</string>
     <string name="thanks_testers">Merci à toutes les personnes qui ont testé l’application !</string>
     <string name="how_to_use_title">Comment utiliser l’application ?</string>
     <string name="how_to_use_content">1. Choisissez vos moteurs dans les paramètres.\n2. Associez le dossier du jeu ou le dossier mods.\n3. Après une réinstallation, associez les dossiers à nouveau.</string>
@@ -149,4 +149,41 @@
     <string name="visit_facebook">Ouvrir Facebook</string>
     <string name="visit_github">Ouvrir GitHub</string>
     <string name="visit_web">Ouvrir le site</string>
+    <string name="donation_description">Soutenez le développeur par un achat unique qui supprime définitivement les publicités pour votre compte Google Play.</string>
+    <string name="donation_loading">Chargement des options…</string>
+    <string name="donation_unavailable">Les options de don sont indisponibles. Réessayez plus tard.</string>
+    <string name="donation_pending">Le paiement attend la confirmation de Google Play.</string>
+    <string name="donation_thanks">Merci pour votre soutien !</string>
+    <string name="ad_privacy_options">Options de confidentialité des annonces</string>
+    <string name="support_ad_free">Les publicités sont supprimées. Merci pour votre soutien !</string>
+    <string name="no_handler_available">Aucune application compatible ne peut ouvrir cette action.</string>
+    <string name="continue_in_app">Continuer dans l’application</string>
+    <string name="storage_choice_hint">Choisissez le même stockage que dans le moteur : Android/data ou le dossier externe du moteur. Sélectionnez ce dossier ou mods.</string>
+    <string name="guide_quick_steps">1. Choisissez votre moteur.
+2. Associez le dossier du jeu ou mods.
+3. Touchez + et choisissez un ZIP ou un dossier.
+4. Confirmez et ouvrez le jeu.</string>
+    <string name="explore_title">Explorer</string>
+    <string name="explore_description">Découvrez les créateurs et ports de la communauté.</string>
+    <string name="explore_disclaimer">Les liens ouvrent des pages externes. Vérifiez les crédits, autorisations et la compatibilité.</string>
+    <string name="explore_open">Ouvrir la source</string>
+    <string name="update_settings">Mises à jour</string>
+    <string name="mod_format_label">Format du mod</string>
+    <string name="engine_parameters">Paramètres du moteur</string>
+    <string name="advertisement">Publicité</string>
+    <string name="porter_vslice">Ports V-Slice et vidéos FNF</string>
+    <string name="porter_psych">Ports Psych Engine et Android</string>
+    <string name="explore_channel">Chaîne</string>
+    <string name="explore_recent">Vidéos récentes de cette chaîne</string>
+    <string name="explore_load_error">Impossible de charger les vidéos. Vérifiez votre connexion.</string>
+    <string name="explore_empty">Aucune vidéo récente disponible.</string>
+    <string name="installed_on">Installé le %s</string>
+    <string name="install_notification_channel">Installations de mods</string>
+    <string name="install_notification_running">Installation du mod…</string>
+    <string name="install_notification_success">Mod installé</string>
+    <string name="install_notification_cancelled">Installation annulée</string>
+    <string name="install_error_permission">Accès refusé. Sélectionnez à nouveau la source et la destination.</string>
+    <string name="install_error_size">Le mod dépasse la limite de taille ou de fichiers.</string>
+    <string name="install_error_archive">Le ZIP est invalide ou contient des chemins non sûrs.</string>
+    <string name="install_error_io">Lecture ou écriture impossible. Vérifiez l’espace et les accès.</string>
 </resources>

@@ -8,6 +8,7 @@
 <full-backup-content>
     <!-- URI grants and device-specific setup cannot be restored from a backup. -->
     <exclude domain="sharedpref" path="fnf_prefs.xml" />
+    <exclude domain="sharedpref" path="support_purchase.xml" />
     <!--
    <include domain="sharedpref" path="."/>
    <exclude domain="sharedpref" path="device.xml"/>

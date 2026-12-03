@@ -14,12 +14,27 @@ import com.leninasto.fnfmodinstaler.ui.theme.FNFModInstalerTheme
 
 class MainActivity : ComponentActivity() {
 
+    lateinit var donations: DonationBilling
+    lateinit var ads: AdsManager
+
     private var incomingZipUri by mutableStateOf<Uri?>(null)
-    var progressState by mutableStateOf(ProgressState())
-    var installationRevision by mutableStateOf(0)
+    var progressState: ProgressState
+        get() = InstallationState.progress
+        set(value) { InstallationState.progress = value }
+    var installationRevision: Int
+        get() = InstallationState.revision
+        set(value) { InstallationState.revision = value }
+    var installationJob: kotlinx.coroutines.Job?
+        get() = InstallationState.job
+        set(value) { InstallationState.job = value }
+    val modListCache = object : LinkedHashMap<String, Pair<Int, List<ModMetadata>>>(4, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<Int, List<ModMetadata>>>?) = size > 3
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        donations = DonationBilling(this)
+        ads = AdsManager(this)
         enableEdgeToEdge()
         handleIntent(intent)
         setContent {
@@ -31,6 +46,16 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        donations.refreshPurchases()
+    }
+
+    override fun onDestroy() {
+        donations.close()
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {

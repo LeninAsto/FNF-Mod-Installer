@@ -161,13 +161,29 @@ private fun WelcomeScreen(onFinish: () -> Unit) {
                 }
             } else {
                 engines.filter { it.name in selected }.forEach { engine ->
-                    val uri = remember(folderRevision, engine) { prefs.getString("folder_uri_${engine.name}", null) }
+                    val dual = engine == AppDestinations.PLUS_ENGINE || engine == AppDestinations.PSLICE_ENGINE
+                    var isAlt by remember(engine) { mutableStateOf(prefs.getString("${engine.name}_ACTIVE_IS_ALT", "false") == "true") }
+                    val key = if (dual && isAlt) "${engine.name}_ALT" else engine.name
+                    val uri = remember(folderRevision, key) { prefs.getString("folder_uri_$key", null) }
                     val linked = isUriPermissionValid(context, uri)
                     Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(engine.labelRes), style = MaterialTheme.typography.titleMedium)
+                        if (dual) {
+                            Text(stringResource(R.string.storage_choice_hint), style = MaterialTheme.typography.bodySmall)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = !isAlt, onClick = { isAlt = false; prefs.edit { putString("${engine.name}_ACTIVE_IS_ALT", "false") } })
+                                Text(stringResource(R.string.scoped_storage))
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = isAlt, onClick = { isAlt = true; prefs.edit { putString("${engine.name}_ACTIVE_IS_ALT", "true") } })
+                                Text(stringResource(R.string.external_storage, engine.externalDirName ?: ""))
+                            }
+                            val packageName = findInstalledEnginePackage(context, engine) ?: engine.packageCandidates.first()
+                            Text(if (isAlt) "/${engine.externalDirName}/mods" else "/Android/data/$packageName/files/mods", style = MaterialTheme.typography.labelMedium)
+                        }
                         Text(stringResource(if (linked) R.string.linked_correctly else R.string.folder_not_linked))
                         Text(stringResource(R.string.folder_location_hint), style = MaterialTheme.typography.bodySmall)
-                        OutlinedButton(onClick = { pendingKey = engine.name; picker.launch(null) }) {
+                        OutlinedButton(onClick = { pendingKey = key; safelyLaunchPicker(context) { picker.launch(null) } }) {
                             Text(stringResource(if (linked) R.string.change else R.string.link_folder))
                         }
                     } }

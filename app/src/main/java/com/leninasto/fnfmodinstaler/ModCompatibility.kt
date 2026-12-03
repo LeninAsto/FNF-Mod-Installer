@@ -23,13 +23,13 @@ internal data class ApiVersion(val major: Int, val minor: Int, val patch: Int) {
     }
 }
 
-/** Verified from FunkinCrew/Funkin v0.8.1–v0.8.4 PolymodHandler.hx.
+/** Verified from FunkinCrew/Funkin v0.8.1–v0.8.6 PolymodHandler.hx.
  * Unknown ports/future builds stay UNKNOWN, rather than inventing a Polymod version.
  */
 internal fun assessApi(api: String, gameVersion: String?, official: Boolean): ModCompatibility {
     val mod = ApiVersion.parse(api) ?: return ModCompatibility.INVALID
     val game = gameVersion?.let { ApiVersion.parse(it) } ?: return ModCompatibility.UNKNOWN
-    if (!official || game.major != 0 || game.minor != 8 || game.patch !in 1..4) return ModCompatibility.UNKNOWN
+    if (!official || game.major != 0 || game.minor != 8 || game.patch !in 1..6) return ModCompatibility.UNKNOWN
     return if (mod.major == 0 && mod.minor == 8) ModCompatibility.MATCH else ModCompatibility.MISMATCH
 }
 

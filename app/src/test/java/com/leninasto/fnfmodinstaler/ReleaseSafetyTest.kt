@@ -7,6 +7,11 @@ import java.io.IOException
 import java.io.InputStream
 
 class ReleaseSafetyTest {
+    @Test fun scalesIconsWithoutZeroSampleSize() {
+        assertEquals(1, iconSampleSize(150, 150))
+        assertEquals(4, iconSampleSize(2048, 1024))
+        assertEquals(1, iconSampleSize(-1, -1))
+    }
     @Test fun rejectsTraversalAbsolutePathsAndAmbiguousNames() {
         listOf("../secret", "mod/../file", "/absolute", "C:\\file", "mod//file", "mod/./file", "mod/\u0000file", " ").forEach {
             assertNull(it, normalizeZipEntryPath(it))
@@ -22,12 +27,14 @@ class ReleaseSafetyTest {
     @Test fun supportsApiRangeInsteadOfExactPatchEquality() {
         assertEquals(ModCompatibility.MATCH, assessApi("0.8.0", "0.8.4", true))
         assertEquals(ModCompatibility.MATCH, assessApi("0.8.3", "0.8.1", true))
+        assertEquals(ModCompatibility.MATCH, assessApi("0.8.0", "0.8.5", true))
+        assertEquals(ModCompatibility.MATCH, assessApi("0.8.5", "0.8.6", true))
         assertEquals(ModCompatibility.MISMATCH, assessApi("0.7.4", "0.8.4", true))
         assertEquals(ModCompatibility.MISMATCH, assessApi("0.9.0", "0.8.4", true))
     }
 
     @Test fun neverAssumesFutureVersionsOrPortsAreCompatible() {
-        assertEquals(ModCompatibility.UNKNOWN, assessApi("0.8.4", "0.8.5", true))
+        assertEquals(ModCompatibility.UNKNOWN, assessApi("0.8.4", "0.8.7", true))
         assertEquals(ModCompatibility.UNKNOWN, assessApi("0.8.4", "0.8.4", false))
         assertEquals(ModCompatibility.UNKNOWN, assessApi("0.8.4", null, true))
         assertEquals(ModCompatibility.INVALID, assessApi("garbage", "0.8.4", true))

@@ -14,18 +14,35 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FilePresent
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButtonMenu
 import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -35,7 +52,8 @@ import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -83,6 +101,38 @@ fun FNFModInstalerApp(incomingZip: Uri?, onDismissZip: () -> Unit, installState:
     var currentDestination by remember {
         mutableStateOf(if (enabledDestinations.contains(AppDestinations.ORIGINAL)) AppDestinations.ORIGINAL else enabledDestinations.firstOrNull() ?: AppDestinations.INFO)
     }
+    var compactNavigation by remember { mutableStateOf(false) }
+    val navigationScroll = remember {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (consumed.y < -2f) compactNavigation = true
+                else if (consumed.y > 2f) compactNavigation = false
+                return Offset.Zero
+            }
+        }
+    }
+    var lastEngine by remember { mutableStateOf(currentDestination.takeUnless { it.isStatic } ?: AppDestinations.ORIGINAL) }
+    var showGuide by remember { mutableStateOf(false) }
+    var showEngineSettings by remember(currentDestination) { mutableStateOf(false) }
+    if (showGuide) {
+        AlertDialog(
+            onDismissRequest = { showGuide = false },
+            title = { Text(stringResource(R.string.installation_guide_title)) },
+            text = {
+                Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.guide_quick_steps))
+                    Text(stringResource(R.string.folder_location_hint))
+                    if (currentDestination == AppDestinations.PLUS_ENGINE || currentDestination == AppDestinations.PSLICE_ENGINE) {
+                        Text(stringResource(R.string.storage_choice_hint))
+                        Text(stringResource(R.string.external_storage, currentDestination.externalDirName ?: ""))
+                        val packageName = findInstalledEnginePackage(context, currentDestination) ?: currentDestination.packageCandidates.first()
+                        Text("/Android/data/$packageName/files/mods\n/${currentDestination.externalDirName}/mods", style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showGuide = false }) { Text(stringResource(R.string.close)) } }
+        )
+    }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -127,7 +177,7 @@ fun FNFModInstalerApp(incomingZip: Uri?, onDismissZip: () -> Unit, installState:
     }
     fun pickFolder(key: String) {
         pendingFolderKey = key
-        folderPicker.launch(null)
+        safelyLaunchPicker(context) { folderPicker.launch(null) }
     }
 
     @Composable
@@ -135,16 +185,23 @@ fun FNFModInstalerApp(incomingZip: Uri?, onDismissZip: () -> Unit, installState:
         return if (dest == AppDestinations.ORIGINAL) LocalContentColor.current else Color.Unspecified
     }
 
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val activeUri = incomingZip ?: manualInstallationUri
     val activeIsFolder = if (incomingZip != null) false else isManualFolder
     val onDismissActive = {
         if (incomingZip != null) onDismissZip()
         manualInstallationUri = null
     }
+    val installationResult = InstallationState.result
+    if (activeUri == null && installationResult != null && installationResult != R.string.install_notification_cancelled) {
+        AlertDialog(onDismissRequest = { InstallationState.result = null },
+            title = { Text(stringResource(if (installationResult == R.string.install_notification_success) R.string.install_ready else R.string.install_error)) },
+            text = { Text(stringResource(installationResult)) },
+            confirmButton = { TextButton(onClick = { InstallationState.result = null }) { Text(stringResource(R.string.close)) } })
+    }
 
     activeUri?.let { uri ->
-        if (currentDestination == AppDestinations.INFO) {
+        if (currentDestination.isStatic) {
             AlertDialog(onDismissRequest = onDismissActive,
                 title = { Text(stringResource(R.string.choose_install_engine)) },
                 text = { Column { enabledDestinations.filterNot { it.isStatic }.forEach { dest ->
@@ -163,78 +220,40 @@ fun FNFModInstalerApp(incomingZip: Uri?, onDismissZip: () -> Unit, installState:
         )
     }
 
-    NavigationSuiteScaffold(
-        navigationSuiteItems = {
-            enabledDestinations.forEach { dest ->
-                item(
-                    icon = {
-                        if (dest.iconRes != null) {
-                            Icon(painter = painterResource(id = dest.iconRes), contentDescription = null, modifier = Modifier.size(24.dp), tint = getIconTint(dest))
-                        } else if (dest.materialIcon != null) {
-                            Icon(imageVector = dest.materialIcon, contentDescription = null, modifier = Modifier.size(24.dp))
-                        }
-                    },
-                    label = { Text(stringResource(dest.labelRes)) },
-                    selected = dest == currentDestination,
-                    onClick = { if (!installState.progressState.isRunning) currentDestination = dest }
-                )
-            }
-        }
-    ) {
+    val dark = androidx.compose.foundation.isSystemInDarkTheme()
+    val accent = when (currentDestination) {
+        AppDestinations.ORIGINAL -> if (dark) Color(0xFFFFB0C5) else Color(0xFFAD245B)
+        AppDestinations.PLUS_ENGINE -> if (dark) Color(0xFFB7C5FF) else Color(0xFF455CB5)
+        AppDestinations.PSYCH_ENGINE -> if (dark) Color(0xFFD7B8FF) else Color(0xFF7750AA)
+        AppDestinations.NOVAFLARE_ENGINE -> if (dark) Color(0xFFFFBA9C) else Color(0xFFAF4D27)
+        AppDestinations.PSLICE_ENGINE -> if (dark) Color(0xFF9DDBCD) else Color(0xFF276C60)
+        AppDestinations.EXPLORE -> if (dark) Color(0xFFB5CEFF) else Color(0xFF375DA9)
+        AppDestinations.INFO -> MaterialTheme.colorScheme.primary
+    }
+    val scheme = MaterialTheme.colorScheme.copy(primary = accent)
+    val navigationScale by animateFloatAsState(if (compactNavigation) 0.86f else 1f, label = "navigationScale")
+    MaterialTheme(colorScheme = scheme) {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
         Scaffold(
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+            modifier = Modifier.nestedScroll(navigationScroll).nestedScroll(scrollBehavior.nestedScrollConnection),
             topBar = {
-                LargeFlexibleTopAppBar(
+                TopAppBar(
                     title = {
-                        val isCollapsed = scrollBehavior.state.collapsedFraction > 0.5f
-
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = if (isCollapsed) Alignment.Start else Alignment.CenterHorizontally
-                        ) {
-                            if (!isCollapsed) {
-                                val iconResId = currentDestination.iconRes
-                                val materialIcon = currentDestination.materialIcon
-                                if (iconResId != null) {
-                                    Icon(painter = painterResource(id = iconResId), contentDescription = null, modifier = Modifier.size(48.dp), tint = getIconTint(currentDestination))
-                                } else if (materialIcon != null) {
-                                    Icon(imageVector = materialIcon, contentDescription = null, modifier = Modifier.size(48.dp))
-                                }
-                                Spacer(Modifier.height(8.dp))
-                            }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (isCollapsed) {
-                                    val iconResId = currentDestination.iconRes
-                                    val materialIcon = currentDestination.materialIcon
-                                    if (iconResId != null) {
-                                        Icon(painter = painterResource(id = iconResId), contentDescription = null, modifier = Modifier.size(24.dp).padding(end = 8.dp), tint = getIconTint(currentDestination))
-                                    } else if (materialIcon != null) {
-                                        Icon(imageVector = materialIcon, contentDescription = null, modifier = Modifier.size(24.dp).padding(end = 8.dp))
-                                    }
-                                }
-                                Text(
-                                    stringResource(currentDestination.labelRes),
-                                    textAlign = if (isCollapsed) TextAlign.Start else TextAlign.Center,
-                                    style = if (isCollapsed) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium
-                                )
-                            }
-
+                        Column {
+                            Text(stringResource(currentDestination.labelRes), style = MaterialTheme.typography.titleLarge, maxLines = 1)
                             if (installState.progressState.isRunning) {
-                                Column(modifier = Modifier.padding(top = 8.dp)) {
-                                    LinearProgressIndicator(
-                                        progress = { installState.progressState.percentage },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween) {
-                                        Text("${(installState.progressState.percentage * 100).toInt()}%", style = MaterialTheme.typography.labelSmall)
-                                        Text(installState.progressState.timeRemaining, style = MaterialTheme.typography.labelSmall)
-                                    }
-                                }
+                                LinearProgressIndicator(progress = { installState.progressState.percentage }, modifier = Modifier.fillMaxWidth())
+                                TextButton(onClick = { installState.installationJob?.cancel() }) { Text(stringResource(R.string.cancel)) }
                             }
                         }
                     },
                     actions = {
+                        if (!currentDestination.isStatic) IconButton(onClick = { showEngineSettings = true }) {
+                            Icon(Icons.Default.Build, contentDescription = stringResource(R.string.engine_parameters))
+                        }
+                        IconButton(onClick = { showGuide = true }) {
+                            Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = stringResource(R.string.installation_guide_title))
+                        }
                         IconButton(enabled = !installState.progressState.isRunning, onClick = { context.startActivity(Intent(context, OptionsActivity::class.java)) }) {
                             Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings))
                         }
@@ -243,7 +262,7 @@ fun FNFModInstalerApp(incomingZip: Uri?, onDismissZip: () -> Unit, installState:
                 )
             },
             floatingActionButton = {
-                if (currentDestination != AppDestinations.INFO) {
+                if (!currentDestination.isStatic && !installState.progressState.isRunning) {
                     var fabExpanded by remember { mutableStateOf(false) }
                     val manualZipPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
                         uri?.let { manualInstallationUri = it; isManualFolder = false }
@@ -265,7 +284,7 @@ fun FNFModInstalerApp(incomingZip: Uri?, onDismissZip: () -> Unit, installState:
                     ) {
                         FloatingActionButtonMenuItem(
                             onClick = {
-                                manualFolderPicker.launch(null)
+                                safelyLaunchPicker(context) { manualFolderPicker.launch(null) }
                                 fabExpanded = false
                             },
                             icon = { Icon(Icons.Default.Folder, null) },
@@ -273,7 +292,7 @@ fun FNFModInstalerApp(incomingZip: Uri?, onDismissZip: () -> Unit, installState:
                         )
                         FloatingActionButtonMenuItem(
                             onClick = {
-                                manualZipPicker.launch("application/zip")
+                                safelyLaunchPicker(context) { manualZipPicker.launch("application/zip") }
                                 fabExpanded = false
                             },
                             icon = { Icon(Icons.Default.FilePresent, null) },
@@ -287,10 +306,12 @@ fun FNFModInstalerApp(incomingZip: Uri?, onDismissZip: () -> Unit, installState:
                 run {
                     when (currentDestination) {
                         AppDestinations.INFO -> InfoScreen()
+                        AppDestinations.EXPLORE -> ExploreScreen(lastEngine)
                         AppDestinations.PSLICE_ENGINE, AppDestinations.PLUS_ENGINE -> DualStorageEngineScreen(
                             engine = currentDestination,
                             folderUris = folderUris,
                             refreshToken = installState.installationRevision,
+                            settingsOpen = showEngineSettings, onCloseSettings = { showEngineSettings = false },
                             onBindPrimary = {
                                 folderUris["${currentDestination.name}_PICKING_ALT"] = "false"
                                 pickFolder(currentDestination.name)
@@ -309,11 +330,39 @@ fun FNFModInstalerApp(incomingZip: Uri?, onDismissZip: () -> Unit, installState:
                             engine = currentDestination,
                             folderUri = folderUris[currentDestination.name],
                             refreshToken = installState.installationRevision,
+                            settingsOpen = showEngineSettings, onCloseSettings = { showEngineSettings = false },
                             onBind = { pickFolder(currentDestination.name) }
                         )
                     }
                 }
             }
         }
+        androidx.compose.foundation.layout.Box(Modifier.align(Alignment.BottomCenter)) {
+      androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+        Surface(
+            modifier = Modifier.graphicsLayer { scaleX = navigationScale; scaleY = navigationScale; transformOrigin = TransformOrigin(0.5f, 1f) },
+            shape = RoundedCornerShape(50), tonalElevation = 5.dp, shadowElevation = 5.dp
+        ) {
+            Row(modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+            val tabs = enabledDestinations.filter { it != AppDestinations.EXPLORE }.toMutableList().apply {
+                if (AppDestinations.EXPLORE in enabledDestinations) add(size / 2, AppDestinations.EXPLORE)
+            }
+            tabs.forEach { dest ->
+                IconButton(
+                    modifier = Modifier.size(56.dp).semantics { selected = dest == currentDestination },
+                    colors = IconButtonDefaults.iconButtonColors(containerColor = if (dest == currentDestination) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent),
+                    onClick = { compactNavigation = false; if (!dest.isStatic) lastEngine = dest; currentDestination = dest }
+                ) {
+                        if (dest.iconRes != null) {
+                            Icon(painter = painterResource(id = dest.iconRes), contentDescription = stringResource(dest.labelRes), modifier = Modifier.size(24.dp), tint = getIconTint(dest))
+                        } else if (dest.materialIcon != null) {
+                            Icon(imageVector = dest.materialIcon, contentDescription = stringResource(dest.labelRes), modifier = Modifier.size(24.dp))
+                        }
+                }
+            } }
+        }
+      }
+        }
+    }
     }
 }

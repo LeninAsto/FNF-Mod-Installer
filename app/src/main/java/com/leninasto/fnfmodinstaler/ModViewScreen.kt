@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Numbers
 import androidx.compose.material.icons.filled.Person
@@ -79,10 +80,15 @@ fun ModViewScreen(folderUri: String, rootUri: String, isPolymod: Boolean, onBack
     var toggleProgress by remember { mutableStateOf(ProgressState()) }
 
     fun refresh(newUri: String = currentUri) {
-        val dir = DocumentFile.fromTreeUri(context, Uri.parse(newUri))
-        val rootDir = DocumentFile.fromTreeUri(context, Uri.parse(rootUri))
-        if (dir != null) {
-            modMetadata = loadModMetadata(context, dir, isPolymod, rootDir)
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                val rootDir = DocumentFile.fromTreeUri(context, Uri.parse(rootUri)) ?: return@withContext null
+                val dirs = listOfNotNull(rootDir.findFile("mods"), rootDir.findFile("mods_disabled"), rootDir)
+                val dir = dirs.asSequence().flatMap { it.listFiles().asSequence() }
+                    .firstOrNull { it.isDirectory && it.uri.toString() == newUri }
+                dir?.let { loadModMetadata(context, it, isPolymod, rootDir) }
+            }
+            modMetadata = result
         }
     }
 
@@ -90,7 +96,7 @@ fun ModViewScreen(folderUri: String, rootUri: String, isPolymod: Boolean, onBack
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         uri?.let {
-            val dir = DocumentFile.fromTreeUri(context, Uri.parse(currentUri))
+            val dir = modMetadata?.dir
             if (dir != null) {
                 scope.launch(Dispatchers.IO) {
                     saveModIcon(context, dir, isPolymod, it)
@@ -114,6 +120,9 @@ fun ModViewScreen(folderUri: String, rootUri: String, isPolymod: Boolean, onBack
                     }
                 },
                 actions = {
+                    IconButton(onClick = { if (!openLinkedFolder(context, currentUri)) showFolderOpenErrorToast(context) }) {
+                        Icon(Icons.Default.FolderOpen, contentDescription = stringResource(R.string.open_folder))
+                    }
                     IconButton(onClick = { showEditDialog = true }) {
                         Icon(Icons.Default.Edit, contentDescription = null)
                     }
@@ -149,35 +158,41 @@ fun ModViewScreen(folderUri: String, rootUri: String, isPolymod: Boolean, onBack
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(300.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                  Box(
+                    modifier = Modifier.size(128.dp).clip(RoundedCornerShape(24.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center
-                ) {
+                  ) {
                     if (mod.icon != null) {
                         Image(
                             bitmap = mod.icon.asImageBitmap(),
                             contentDescription = null,
                             modifier = Modifier
-                                .size(if (isPolymod) 250.dp else 180.dp)
-                                .clip(RoundedCornerShape(12.dp)),
+                                .size(104.dp)
+                                .clip(RoundedCornerShape(16.dp)),
                             contentScale = ContentScale.Fit
                         )
                     } else {
-                        Icon(Icons.Default.Image, null, modifier = Modifier.size(100.dp), tint = MaterialTheme.colorScheme.outline)
+                        Icon(Icons.Default.Image, null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.outline)
                     }
 
                     SmallFloatingActionButton(
-                        onClick = { imagePicker.launch("image/*") },
+                        onClick = { safelyLaunchPicker(context) { imagePicker.launch("image/*") } },
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .padding(16.dp),
+                            .padding(4.dp)
+                            .size(36.dp),
                         shape = CircleShape
                     ) {
-                        Icon(Icons.Default.PhotoCamera, contentDescription = stringResource(R.string.change_icon))
+                        Icon(Icons.Default.PhotoCamera, contentDescription = stringResource(R.string.change_icon), modifier = Modifier.size(20.dp))
                     }
+                  }
+                  Spacer(Modifier.width(16.dp))
+                  Text(mod.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 }
 
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -233,15 +248,18 @@ fun ModViewScreen(folderUri: String, rootUri: String, isPolymod: Boolean, onBack
                         }
                     }
 
-                    Text(mod.title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-
                     if (isPolymod) {
                         InfoRow(Icons.Default.Person, stringResource(R.string.author_label), mod.author)
                         InfoRow(Icons.Default.Numbers, stringResource(R.string.version_label), mod.version)
                         InfoRow(Icons.Default.Code, stringResource(R.string.api_version_label), mod.apiVersion)
                         InfoRow(Icons.Default.Description, stringResource(R.string.license_label), mod.license)
                     } else {
+                        InfoRow(Icons.Default.Person, stringResource(R.string.author_label), mod.author)
                         InfoRow(Icons.Default.Numbers, stringResource(R.string.version_label), mod.version)
+                        if (mod.formatVersion >= 2) {
+                            InfoRow(Icons.Default.Code, "ID", mod.modId)
+                            InfoRow(Icons.Default.Description, stringResource(R.string.mod_format_label), mod.formatVersion.toString())
+                        }
                         InfoRow(Icons.Default.Link, stringResource(R.string.discord_rpc_label), mod.discordRPC)
                         InfoRow(Icons.Default.Refresh, stringResource(R.string.restart_label), if (mod.restart) stringResource(R.string.yes_label) else stringResource(R.string.no_label))
                         InfoRow(Icons.Default.Public, stringResource(R.string.global_label), if (mod.runsGlobally) stringResource(R.string.yes_label) else stringResource(R.string.no_label))

@@ -77,7 +77,7 @@ private fun TesterItem(tester: Tester) {
     OutlinedButton(
         onClick = {
             if (hasLink) {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(tester.link)))
+                openWebLink(context, tester.link)
             }
         },
         modifier = Modifier.fillMaxWidth(),

@@ -5,6 +5,8 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.provider.DocumentsContract
+import android.content.ActivityNotFoundException
 import android.widget.Toast
 import androidx.core.content.edit
 
@@ -56,7 +58,7 @@ fun openLinkedFolder(context: Context, folderUri: String?): Boolean {
     if (folderUri == null) return false
     return try {
         val intent = Intent(Intent.ACTION_VIEW).apply {
-            data = Uri.parse(folderUri)
+            setDataAndType(Uri.parse(folderUri), DocumentsContract.Document.MIME_TYPE_DIR)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -64,6 +66,24 @@ fun openLinkedFolder(context: Context, folderUri: String?): Boolean {
         true
     } catch (e: Exception) {
         false
+    }
+}
+
+fun openWebLink(context: Context, url: String) {
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.no_handler_available, Toast.LENGTH_LONG).show()
+    } catch (_: SecurityException) {
+        Toast.makeText(context, R.string.no_handler_available, Toast.LENGTH_LONG).show()
+    }
+}
+
+fun safelyLaunchPicker(context: Context, action: () -> Unit) {
+    try { action() } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.no_handler_available, Toast.LENGTH_LONG).show()
+    } catch (_: SecurityException) {
+        Toast.makeText(context, R.string.no_handler_available, Toast.LENGTH_LONG).show()
     }
 }
 

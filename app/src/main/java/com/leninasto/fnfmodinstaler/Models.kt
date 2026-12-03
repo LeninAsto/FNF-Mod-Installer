@@ -3,6 +3,7 @@ package com.leninasto.fnfmodinstaler
 import android.graphics.Bitmap
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.documentfile.provider.DocumentFile
 
@@ -21,7 +22,10 @@ data class ModMetadata(
     val icon: Bitmap?,
     val dir: DocumentFile,
     val isEnabled: Boolean,
-    val compatibility: ModCompatibility = ModCompatibility.UNKNOWN
+    val compatibility: ModCompatibility = ModCompatibility.UNKNOWN,
+    val formatVersion: Int = 0,
+    val modId: String = "",
+    val windowTitle: String = ""
 )
 
 data class ProgressState(
@@ -85,5 +89,6 @@ enum class AppDestinations(
             "com.leninasto.pslice"
         )
     ),
+    EXPLORE(R.string.explore_title, materialIcon = Icons.Default.Explore, isStatic = true),
     INFO(R.string.dest_info, materialIcon = Icons.Default.Info, isStatic = true),
 }

@@ -14,6 +14,22 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Button
@@ -54,14 +70,18 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EngineScreen(engine: AppDestinations, folderUri: String?, onBind: () -> Unit, refreshToken: Int = 0) {
+fun EngineScreen(engine: AppDestinations, folderUri: String?, onBind: () -> Unit, refreshToken: Int = 0, settingsOpen: Boolean = false, onCloseSettings: () -> Unit = {}, isAlt: Boolean? = null, onTogglePath: (Boolean) -> Unit = {}) {
     val context = LocalContext.current
-    var installedMods by remember(folderUri) { mutableStateOf<List<ModMetadata>>(emptyList()) }
-    var isLoading by remember(folderUri) { mutableStateOf(folderUri != null) }
+    val cache = (context as? MainActivity)?.modListCache
+    val cacheKey = "${engine.name}:$folderUri"
+    val cached = remember(cacheKey) { cache?.get(cacheKey)?.takeIf { it.first == refreshToken }?.second }
+    var installedMods by remember(cacheKey) { mutableStateOf(cached ?: emptyList()) }
+    var isLoading by remember(cacheKey) { mutableStateOf(folderUri != null && cached == null) }
     var isRefreshing by remember { mutableStateOf(false) }
     val engineInstalled = remember(engine) { isEngineInstalled(context, engine) }
     val scope = rememberCoroutineScope()
     var search by remember(engine) { mutableStateOf("") }
+    var searchOpen by remember(engine) { mutableStateOf(false) }
     var refreshJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var showCleanup by remember(folderUri) { mutableStateOf(false) }
 
@@ -96,6 +116,7 @@ fun EngineScreen(engine: AppDestinations, folderUri: String?, onBind: () -> Unit
                         }
                     }
                     installedMods = result
+                    cache?.put(cacheKey, refreshToken to result)
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                     throw cancelled
                 } catch (e: Exception) {
@@ -109,9 +130,10 @@ fun EngineScreen(engine: AppDestinations, folderUri: String?, onBind: () -> Unit
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
+        var initialResume = true
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                refreshMods()
+                if (initialResume) initialResume = false else refreshMods()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -120,19 +142,51 @@ fun EngineScreen(engine: AppDestinations, folderUri: String?, onBind: () -> Unit
         }
     }
 
-    LaunchedEffect(folderUri, refreshToken) { refreshMods() }
+    LaunchedEffect(folderUri, refreshToken) {
+        val entry = cache?.get(cacheKey)
+        if (entry == null || entry.first != refreshToken) refreshMods()
+    }
 
     if (showCleanup && folderUri != null) {
         FolderCleanupDialog(folderUri, onDismiss = { showCleanup = false }, onChanged = { refreshMods() })
     }
 
-    val pullToRefreshState = rememberPullToRefreshState()
+    if (settingsOpen) {
+        AlertDialog(
+            onDismissRequest = onCloseSettings,
+            title = { Text(stringResource(R.string.engine_parameters)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (isAlt != null) {
+                      Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                       Column(Modifier.padding(12.dp)) {
+                        Text(stringResource(R.string.storage_choice_hint), style = MaterialTheme.typography.bodySmall)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = !isAlt, onClick = { onTogglePath(false) })
+                            Text(stringResource(R.string.scoped_storage))
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = isAlt, onClick = { onTogglePath(true) })
+                            Text(stringResource(R.string.external_storage, engine.externalDirName ?: ""))
+                        }
+                       }
+                      }
+                    }
+                    val linked = folderUri != null && isUriPermissionValid(context, folderUri)
+                    EngineSettingCard(Icons.Default.Link, stringResource(if (linked) R.string.linked_correctly else R.string.folder_not_linked),
+                        stringResource(if (linked) R.string.change else R.string.link_folder), onBind)
+                    if (folderUri != null) {
+                        EngineSettingCard(Icons.Default.FolderOpen, stringResource(R.string.open_folder), null) { if (!openLinkedFolder(context, folderUri)) showFolderOpenErrorToast(context) }
+                        EngineSettingCard(Icons.Default.CleaningServices, stringResource(R.string.cleanup_folders), null) { onCloseSettings(); showCleanup = true }
+                        EngineSettingCard(Icons.Default.Refresh, stringResource(R.string.cleanup_refresh), null) { if (!isRefreshing) { refreshMods(); onCloseSettings() } }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = onCloseSettings) { Text(stringResource(R.string.close)) } }
+        )
+    }
 
-    PullToRefreshBox(
-        isRefreshing = isRefreshing,
-        onRefresh = { refreshMods() },
-        state = pullToRefreshState
-    ) {
+    Box {
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             if (folderUri == null || !isUriPermissionValid(context, folderUri)) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -151,24 +205,14 @@ fun EngineScreen(engine: AppDestinations, folderUri: String?, onBind: () -> Unit
                     }
                 }
             } else {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
-                    Icon(Icons.Default.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.linked_correctly), style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.weight(1f))
-                    TextButton(onClick = onBind) { Text(stringResource(R.string.change)) }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.installed_mods), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    if (engineInstalled) TextButton(onClick = { if (!openEngineGame(context, engine)) showEngineNotInstalledToast(context) }) { Text(stringResource(R.string.open_game)) }
+                    IconButton(onClick = { searchOpen = !searchOpen; if (!searchOpen) search = "" }) {
+                        Icon(if (searchOpen) Icons.Default.Close else Icons.Default.Search, contentDescription = stringResource(R.string.search_mods))
+                    }
                 }
-                EngineActionsRow(
-                    engine = engine,
-                    folderUri = folderUri,
-                    onBind = onBind,
-                    engineInstalled = engineInstalled,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-                Text(stringResource(R.string.installed_mods), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                TextButton(onClick = { showCleanup = true }) { Text(stringResource(R.string.cleanup_folders)) }
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                OutlinedTextField(value = search, onValueChange = { search = it }, singleLine = true,
+                if (searchOpen) OutlinedTextField(value = search, onValueChange = { search = it }, singleLine = true,
                     label = { Text(stringResource(R.string.search_mods)) }, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
 
                 if (isLoading) {
@@ -180,10 +224,22 @@ fun EngineScreen(engine: AppDestinations, folderUri: String?, onBind: () -> Unit
                         items(installedMods.filter { it.title.contains(search, true) || it.author.contains(search, true) }, key = { it.dir.uri.toString() }) { mod ->
                             ModCard(mod, isPolymod = engine == AppDestinations.ORIGINAL, rootEngineUri = folderUri, onRefresh = { refreshMods() })
                         }
-                        item { Spacer(Modifier.height(80.dp)) }
+                        item { Spacer(Modifier.height(112.dp)) }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun EngineSettingCard(icon: ImageVector, title: String, subtitle: String?, onClick: () -> Unit) {
+    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(12.dp))
+            Column { Text(title, style = MaterialTheme.typography.titleSmall); if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall) }
         }
     }
 }
@@ -240,31 +296,16 @@ fun DualStorageEngineScreen(
     onBindPrimary: () -> Unit,
     onBindAlt: () -> Unit,
     onTogglePath: (Boolean) -> Unit,
-    refreshToken: Int = 0
+    refreshToken: Int = 0,
+    settingsOpen: Boolean = false,
+    onCloseSettings: () -> Unit = {}
 ) {
     val activeIsAltKey = "${engine.name}_ACTIVE_IS_ALT"
     val altUriKey = "${engine.name}_ALT"
 
     val isAlt = folderUris[activeIsAltKey] == "true"
     val activeUri = if (isAlt) folderUris[altUriKey] else folderUris[engine.name]
-
-    Column(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.engine_storage_config, stringResource(engine.labelRes)), style = MaterialTheme.typography.titleMedium)
-            Card(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                Column(modifier = Modifier.padding(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.RadioButton(selected = !isAlt, onClick = { onTogglePath(false) })
-                        Text(stringResource(R.string.scoped_storage))
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.RadioButton(selected = isAlt, onClick = { onTogglePath(true) })
-                        val extName = engine.externalDirName ?: ""
-                        Text(stringResource(R.string.external_storage, extName))
-                    }
-                }
-            }
-        }
-        EngineScreen(engine = engine, folderUri = activeUri, onBind = { if (isAlt) onBindAlt() else onBindPrimary() }, refreshToken = refreshToken)
-    }
+    EngineScreen(engine = engine, folderUri = activeUri,
+        onBind = { if (isAlt) onBindAlt() else onBindPrimary() }, refreshToken = refreshToken,
+        settingsOpen = settingsOpen, onCloseSettings = onCloseSettings, isAlt = isAlt, onTogglePath = onTogglePath)
 }

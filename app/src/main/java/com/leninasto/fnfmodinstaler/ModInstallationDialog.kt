@@ -2,6 +2,12 @@ package com.leninasto.fnfmodinstaler
 
 import android.net.Uri
 import android.widget.Toast
+import android.Manifest
+import android.os.Build
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
@@ -49,15 +56,32 @@ fun ModInstallationDialog(
     installState: MainActivity
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var complete by remember(sourceUri, targetEngine) { mutableStateOf(false) }
     var inspecting by remember(sourceUri, targetEngine) { mutableStateOf(true) }
     var compatibility by remember(sourceUri, targetEngine) { mutableStateOf(ModCompatibility.UNKNOWN) }
     var inspectError by remember(sourceUri, targetEngine) { mutableStateOf(false) }
     var acceptedUnknown by remember(sourceUri, targetEngine) { mutableStateOf(false) }
-    var installationError by remember { mutableStateOf(false) }
-    var job by remember { mutableStateOf<Job?>(null) }
+    var installationError by remember { mutableStateOf<Int?>(null) }
+    var startedHere by remember { mutableStateOf(false) }
+    var pendingStart by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        pendingStart?.invoke()
+        pendingStart = null
+    }
+    LaunchedEffect(InstallationState.result, startedHere) {
+        val result = InstallationState.result
+        if (startedHere && result != null) {
+            startedHere = false
+            if (result == R.string.install_notification_success) complete = true
+            else if (result != R.string.install_notification_cancelled) installationError = result
+        }
+    }
     LaunchedEffect(sourceUri, targetEngine) {
+        if (targetEngine != AppDestinations.ORIGINAL) {
+            compatibility = ModCompatibility.MATCH
+            inspecting = false
+            return@LaunchedEffect
+        }
         inspecting = true
         inspectError = false
         try { compatibility = inspectModCompatibility(context, sourceUri, isFolder, targetEngine)
@@ -90,40 +114,28 @@ fun ModInstallationDialog(
                         CircularProgressIndicator()
                         Text(stringResource(R.string.inspecting_mod))
                     } else if (inspectError) Text(stringResource(R.string.mod_inspection_error), color = MaterialTheme.colorScheme.error)
-                    else {
+                    else if (targetEngine == AppDestinations.ORIGINAL) {
                         Text(stringResource(compatibilityMessage(compatibility)), color = if (compatibility == ModCompatibility.MATCH) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
                         if (compatibility == ModCompatibility.UNKNOWN) Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = acceptedUnknown, onCheckedChange = { acceptedUnknown = it })
                             Text(stringResource(R.string.accept_unknown_compatibility), style = MaterialTheme.typography.bodySmall)
                         }
                     }
-                    if (installationError) Text(stringResource(R.string.install_error_detail), color = MaterialTheme.colorScheme.error)
+                    installationError?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
                     if (targetFolderUri == null || !isUriPermissionValid(context, targetFolderUri)) {
                         Text(stringResource(R.string.error_folder_not_linked), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
                         Button(onClick = onSetupFolder, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.link_now)) }
                     } else {
                         Button(enabled = !inspecting && !inspectError && (compatibility == ModCompatibility.MATCH || (compatibility == ModCompatibility.UNKNOWN && acceptedUnknown)), onClick = {
-                            installationError = false
-                            installState.progressState = ProgressState(isRunning = true)
-                            job = scope.launch {
-                                try {
-                                val targetUri = targetFolderUri.toUri()
-                                val success = if (isFolder) {
-                                    copyFolderWithProgress(context, sourceUri, targetUri) { installState.progressState = it }
-                                } else {
-                                    extractZipWithProgress(context, sourceUri, targetUri) { installState.progressState = it }
-                                }
-
-                                if (success) {
-                                    complete = true
-                                    installState.installationRevision++
-                                } else {
-                                    installationError = true
-                                }
-                                } catch (cancelled: CancellationException) { throw cancelled
-                                } catch (_: Exception) { installationError = true
-                                } finally { installState.progressState = ProgressState() }
+                            installationError = null
+                            val start = {
+                                startedHere = true
+                                if (!InstallationService.start(context, sourceUri, targetFolderUri.toUri(), isFolder)) installationError = R.string.install_error_detail
                             }
+                            if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                                pendingStart = start
+                                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else start()
                         }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.confirm)) }
                     }
                 }
@@ -132,7 +144,10 @@ fun ModInstallationDialog(
         confirmButton = {
             if (complete) Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.finish)) }
             else if (!installState.progressState.isRunning) TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-            else TextButton(onClick = { job?.cancel() }) { Text(stringResource(R.string.cancel)) }
+            else TextButton(onClick = { installState.installationJob?.cancel() }) { Text(stringResource(R.string.cancel)) }
+        },
+        dismissButton = {
+            if (installState.progressState.isRunning) TextButton(onClick = onDismiss) { Text(stringResource(R.string.continue_in_app)) }
         }
     )
 }

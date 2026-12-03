@@ -18,14 +18,19 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -37,10 +42,32 @@ import androidx.core.net.toUri
 @Composable
 fun InfoScreen() {
     val context = LocalContext.current
+    val billing = (context as MainActivity).donations
+    var showDonations by remember { mutableStateOf(false) }
+    if (showDonations) {
+        AlertDialog(
+            onDismissRequest = { showDonations = false },
+            title = { Text(stringResource(R.string.donate)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.donation_description))
+                    billing.message?.let { Text(stringResource(it)) }
+                    if (billing.adFree) Text(stringResource(R.string.support_ad_free))
+                    billing.products.filter { !billing.adFree && billing.purchaseStatusKnown }.forEach { product ->
+                        val offer = product.oneTimePurchaseOfferDetails
+                        if (offer != null) {
+                            TextButton(onClick = { billing.purchase(product) }) {
+                                Text(offer.formattedPrice)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showDonations = false }) { Text(stringResource(android.R.string.ok)) } }
+        )
+    }
     LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         item {
-            UpdateCard()
-            Spacer(Modifier.height(16.dp))
             Text(stringResource(R.string.about_app), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(16.dp))
             Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
@@ -51,37 +78,29 @@ fun InfoScreen() {
 
                     FlowRow(
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        maxItemsInEachRow = 2
                     ) {
-                        Button(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/LeninAsto/FNF-Mod-Installer".toUri())) }) {
+                        Button(modifier = Modifier.weight(1f), onClick = { openWebLink(context, "https://github.com/LeninAsto/FNF-Mod-Installer") }) {
                             Icon(Icons.Default.Code, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.source))
                         }
-                        Button(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://buymeacoffee.com/lenin_anonimo_of".toUri())) }) {
+                        Button(modifier = Modifier.weight(1f), onClick = { showDonations = true; billing.loadProducts() }) {
                             Icon(Icons.Default.Favorite, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.donate))
                         }
-                        Button(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://leninasto.github.io/FNF-Mod-Installer/privacy.html".toUri())) }) {
+                        Button(modifier = Modifier.weight(1f), onClick = { openWebLink(context, "https://leninasto.github.io/FNF-Mod-Installer/privacy.html") }) {
                             Icon(Icons.Default.Description, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.terms_conditions))
                         }
-                        Button(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/LeninAsto/FNF-Mod-Installer/issues".toUri())) }) {
-                            Icon(Icons.Default.Translate, null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.translate_app))
-                        }
-                    }
-
-                    Button(
-                        onClick = { context.startActivity(Intent(context, CreditsActivity::class.java)) },
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                    ) {
+                        Button(modifier = Modifier.weight(1f), onClick = { context.startActivity(Intent(context, CreditsActivity::class.java)) }) {
                         Icon(Icons.Default.People, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.tester_credits))
+                        }
                     }
                 }
             }
@@ -93,6 +112,12 @@ fun InfoScreen() {
             InfoCard(stringResource(R.string.guide_funkin_mobile_title), stringResource(R.string.guide_funkin_mobile_content))
             InfoCard(stringResource(R.string.guide_engines_title), stringResource(R.string.guide_engines_content))
             InfoCard(stringResource(R.string.guide_unlinking_title), stringResource(R.string.guide_unlinking_content))
+            if (context.ads.privacyOptionsRequired) {
+                TextButton(onClick = { context.ads.showPrivacyOptions() }) { Text(stringResource(R.string.ad_privacy_options)) }
+            }
+            Spacer(Modifier.height(24.dp))
+            if ((billing.purchaseStatusKnown || (BuildConfig.DEBUG && BuildConfig.APPLICATION_ID.endsWith(".preview"))) && !billing.adFree) DonationBanner(context.ads)
+            Spacer(Modifier.height(96.dp))
         }
     }
 }

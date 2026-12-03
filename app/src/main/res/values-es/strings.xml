@@ -29,10 +29,17 @@
     <string name="about_app">Acerca de la aplicación</string>
     <string name="app_description">Instalador de mods para varios motores en Android.</string>
     <string name="source">Código</string>
-    <string name="donate">Donar</string>
+    <string name="donate">Apoyar al creador</string>
+    <string name="ad_privacy_options">Opciones de privacidad de anuncios</string>
+    <string name="donation_description">Apoya al creador con una compra única que elimina los anuncios permanentemente para tu cuenta de Google Play.</string>
+    <string name="support_ad_free">Los anuncios están desactivados. ¡Gracias por tu apoyo!</string>
+    <string name="donation_loading">Cargando opciones…</string>
+    <string name="donation_unavailable">Las opciones de donación no están disponibles. Inténtalo más tarde.</string>
+    <string name="donation_pending">El pago está pendiente de confirmación por Google Play.</string>
+    <string name="donation_thanks">¡Gracias por tu apoyo!</string>
     <string name="translate_app">Traducir la aplicación</string>
     <string name="terms_conditions">Términos y privacidad</string>
-    <string name="tester_credits">Créditos de los probadores</string>
+    <string name="tester_credits">Testers</string>
     <string name="thanks_testers">¡Gracias a todas las personas que probaron esta aplicación!</string>
     <string name="how_to_use_title">¿Cómo usar?</string>
     <string name="how_to_use_content">1. Elige tus motores en Ajustes.\n2. Enlaza la carpeta del juego o su carpeta mods.\n3. Después de reinstalar la aplicación, enlaza las carpetas nuevamente.</string>
@@ -78,4 +85,34 @@
     <string name="visit_facebook">Ir a Facebook</string>
     <string name="visit_github">Ir a GitHub</string>
     <string name="visit_web">Ir a la Web</string>
+    <string name="no_handler_available">No hay una aplicación compatible para abrir esta acción.</string>
+    <string name="continue_in_app">Continuar en la app</string>
+    <string name="storage_choice_hint">Elige el mismo almacenamiento que activaste en el engine. Limitado usa Android/data; externo usa la carpeta del engine en el almacenamiento compartido. Selecciona esa carpeta o su carpeta mods.</string>
+    <string name="guide_quick_steps">1. Selecciona tu engine.
+2. Vincula la carpeta del juego o su carpeta mods.
+3. Toca + y elige un ZIP o carpeta del mod.
+4. Confirma la instalación y abre el juego.</string>
+    <string name="explore_title">Explorar</string>
+    <string name="explore_description">Encuentra creadores y ports de la comunidad.</string>
+    <string name="explore_disclaimer">Los enlaces abren páginas externas. Revisa créditos, permisos y compatibilidad antes de instalar.</string>
+    <string name="explore_open">Abrir fuente</string>
+    <string name="update_settings">Actualizaciones</string>
+    <string name="mod_format_label">Formato del mod</string>
+    <string name="engine_parameters">Parámetros del engine</string>
+    <string name="advertisement">Anuncio</string>
+    <string name="porter_vslice">Ports de V-Slice y videos de FNF</string>
+    <string name="porter_psych">Ports de Psych Engine y Android</string>
+    <string name="explore_channel">Canal</string>
+    <string name="explore_recent">Videos recientes de este canal</string>
+    <string name="explore_load_error">No se pudieron cargar los videos. Revisa tu conexión.</string>
+    <string name="explore_empty">No hay videos recientes disponibles.</string>
+    <string name="installed_on">Instalado el %s</string>
+    <string name="install_notification_channel">Instalaciones de mods</string>
+    <string name="install_notification_running">Instalando mod…</string>
+    <string name="install_notification_success">Mod instalado correctamente</string>
+    <string name="install_notification_cancelled">Instalación cancelada</string>
+    <string name="install_error_permission">Se denegó el acceso. Selecciona de nuevo el origen y el destino.</string>
+    <string name="install_error_size">El mod supera el tamaño o número de archivos permitido.</string>
+    <string name="install_error_archive">El ZIP no es válido, contiene rutas inseguras o cambió durante la instalación.</string>
+    <string name="install_error_io">No se pudo leer o escribir un archivo. Revisa el espacio y el acceso a la carpeta.</string>
 </resources>

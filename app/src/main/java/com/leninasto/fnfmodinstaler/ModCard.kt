@@ -74,7 +74,7 @@ fun ModCard(mod: ModMetadata, isPolymod: Boolean, rootEngineUri: String, onRefre
             },
         elevation = CardDefaults.cardElevation(if (mod.isEnabled) 2.dp else 0.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (mod.isEnabled) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant
+            containerColor = if (mod.isEnabled) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surfaceContainerHigh
         )
     ) {
         Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -84,7 +84,7 @@ fun ModCard(mod: ModMetadata, isPolymod: Boolean, rootEngineUri: String, onRefre
                         bitmap = mod.icon.asImageBitmap(),
                         contentDescription = null,
                         modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)),
-                        contentScale = ContentScale.Crop
+                        contentScale = ContentScale.Fit
                     )
                 } else {
                     Box(modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
@@ -109,6 +109,8 @@ fun ModCard(mod: ModMetadata, isPolymod: Boolean, rootEngineUri: String, onRefre
                     color = if (mod.isEnabled) Color.Unspecified else MaterialTheme.colorScheme.outline
                 )
                 if (mod.author.isNotEmpty()) Text(stringResource(R.string.author, mod.author), style = MaterialTheme.typography.bodySmall)
+                val installedAt = remember(mod.dir.uri) { context.getSharedPreferences("install_dates", android.content.Context.MODE_PRIVATE).getLong(mod.dir.uri.toString(), 0L) }
+                if (installedAt > 0) Text(stringResource(R.string.installed_on, java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(installedAt))), style = MaterialTheme.typography.bodySmall)
                 if (isPolymod) {
                     Text(stringResource(compatibilityMessage(mod.compatibility)), color = if (mod.compatibility == ModCompatibility.MATCH) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
                 }

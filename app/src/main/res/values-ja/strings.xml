@@ -100,10 +100,10 @@
     <string name="about_app">アプリについて</string>
     <string name="app_description">複数のエンジンに対応したAndroid用MODインストーラー。</string>
     <string name="source">ソースコード</string>
-    <string name="donate">寄付</string>
+    <string name="donate">開発者を応援</string>
     <string name="translate_app">アプリの翻訳</string>
     <string name="terms_conditions">利用規約とプライバシー</string>
-    <string name="tester_credits">テスターへの謝辞</string>
+    <string name="tester_credits">テスター</string>
     <string name="thanks_testers">アプリのテストにご協力いただき、ありがとうございます！</string>
     <string name="how_to_use_title">使い方</string>
     <string name="how_to_use_content">1. 設定で使用するエンジンを選びます。\n2. ゲームのフォルダまたはmodsフォルダを連携します。\n3. 再インストール後はフォルダを連携し直してください。</string>
@@ -149,4 +149,41 @@
     <string name="visit_facebook">Facebookを開く</string>
     <string name="visit_github">GitHubを開く</string>
     <string name="visit_web">サイトを開く</string>
+    <string name="donation_description">一度の購入で開発者を応援し、Google Play アカウントの広告を永続的に削除できます。</string>
+    <string name="donation_loading">選択肢を読み込み中…</string>
+    <string name="donation_unavailable">寄付の選択肢を利用できません。後でもう一度お試しください。</string>
+    <string name="donation_pending">Google Play の支払い確認を待っています。</string>
+    <string name="donation_thanks">ご支援ありがとうございます！</string>
+    <string name="ad_privacy_options">広告のプライバシー設定</string>
+    <string name="support_ad_free">広告は削除されました。ご支援ありがとうございます！</string>
+    <string name="no_handler_available">この操作を開ける対応アプリがありません。</string>
+    <string name="continue_in_app">アプリで続行</string>
+    <string name="storage_choice_hint">エンジンと同じ保存先を選択してください。Android/data または外部のエンジンフォルダか mods を選択します。</string>
+    <string name="guide_quick_steps">1. エンジンを選択します。
+2. ゲームまたは mods フォルダを関連付けます。
+3. + から ZIP または mod フォルダを選択します。
+4. インストールを確認してゲームを開きます。</string>
+    <string name="explore_title">探索</string>
+    <string name="explore_description">コミュニティのクリエイターや移植版を探します。</string>
+    <string name="explore_disclaimer">リンクは外部ページを開きます。クレジット、許可、互換性を確認してください。</string>
+    <string name="explore_open">元のページを開く</string>
+    <string name="update_settings">更新</string>
+    <string name="mod_format_label">Mod形式</string>
+    <string name="engine_parameters">エンジン設定</string>
+    <string name="advertisement">広告</string>
+    <string name="porter_vslice">V-Slice 移植版と FNF 動画</string>
+    <string name="porter_psych">Psych Engine と Android の移植版</string>
+    <string name="explore_channel">チャンネル</string>
+    <string name="explore_recent">このチャンネルの最近の動画</string>
+    <string name="explore_load_error">動画を読み込めません。接続を確認してください。</string>
+    <string name="explore_empty">最近の動画はありません。</string>
+    <string name="installed_on">インストール日 %s</string>
+    <string name="install_notification_channel">Mod のインストール</string>
+    <string name="install_notification_running">Mod をインストール中…</string>
+    <string name="install_notification_success">Mod をインストールしました</string>
+    <string name="install_notification_cancelled">インストールをキャンセルしました</string>
+    <string name="install_error_permission">アクセスが拒否されました。元と保存先を選び直してください。</string>
+    <string name="install_error_size">Mod がサイズまたはファイル数の上限を超えています。</string>
+    <string name="install_error_archive">ZIP が無効か、安全でないパスが含まれています。</string>
+    <string name="install_error_io">ファイルを読み書きできません。空き容量とアクセス権を確認してください。</string>
 </resources>

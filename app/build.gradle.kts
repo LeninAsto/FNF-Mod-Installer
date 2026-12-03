@@ -12,10 +12,13 @@ android {
         applicationId = "com.leninasto.fnfmodinstaler"
         minSdk = 29
         targetSdk = 36
-        versionCode = 5
+        versionCode = 6
         versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["admobAppId"] = providers.gradleProperty("admobAppId").orElse("ca-app-pub-3940256099942544~3347511713").get()
+        buildConfigField("String", "ADMOB_BANNER_ID", "\"${providers.gradleProperty("admobBannerId").orElse("").get()}\"")
+        buildConfigField("boolean", "ADMOB_CONFIGURED", (providers.gradleProperty("admobAppId").isPresent && providers.gradleProperty("admobBannerId").isPresent).toString())
     }
 
     signingConfigs {
@@ -48,6 +51,14 @@ android {
             }
             signingConfig = signingConfigs.getByName("release")
         }
+        create("preview") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+            resValue("string", "app_name", "FNF Installer Preview")
+            matchingFallbacks += listOf("release")
+        }
     }
 
     // Mejora la compatibilidad de recursos para el Play Store
@@ -75,6 +86,10 @@ android {
 }
 
 dependencies {
+    implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("com.google.android.gms:play-services-ads:25.5.0")
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
+    implementation("com.android.billingclient:billing:9.1.0")
     implementation("com.google.android.play:app-update:2.1.0")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
